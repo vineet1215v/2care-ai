@@ -24,7 +24,7 @@ services:
       - key: MAX_FILE_SIZE
         value: "10485760"
       - key: FRONTEND_URL
-        sync: false # Set to https://<your-frontend-service>.onrender.com
+        value: https://twocare.onrender.com,https://twocare-frontend.onrender.com
 
   # 2. Python FastAPI AI Service (Clinical Agents + MCP + Gemini)
   - type: web
@@ -43,11 +43,11 @@ services:
       - key: GEMINI_MODEL
         value: gemini-3-flash-preview
       - key: FRONTEND_URL
-        sync: false # Set to https://<your-frontend-service>.onrender.com
+        value: https://twocare.onrender.com,https://twocare-frontend.onrender.com
 
-  # 3. React Frontend (Static Site)
+  # 3. React Frontend (Static Site -> https://twocare.onrender.com)
   - type: web
-    name: 2care-frontend
+    name: twocare
     runtime: static
     rootDir: frontend
     buildCommand: CI=false npm install && CI=false npm run build
@@ -58,6 +58,6 @@ services:
         destination: /index.html
     envVars:
       - key: REACT_APP_API_URL
-        sync: false # Set to https://<your-backend-service>.onrender.com/api
+        value: https://twocare-backend-s0d8.onrender.com/api
       - key: REACT_APP_AI_URL
-        sync: false # Set to https://<your-ai-service>.onrender.com
+        value: https://twocare-ai-service.onrender.com
