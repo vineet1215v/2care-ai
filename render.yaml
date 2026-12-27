@@ -24,7 +24,7 @@ services:
       - key: MAX_FILE_SIZE
         value: "10485760"
       - key: FRONTEND_URL
-        value: https://twocare.onrender.com,https://twocare-frontend.onrender.com
+        value: https://twocare-3f4k.onrender.com,https://twocare-frontend.onrender.com,https://twocare.onrender.com
 
   # 2. Python FastAPI AI Service (Clinical Agents + MCP + Gemini)
   - type: web
@@ -43,7 +43,7 @@ services:
       - key: GEMINI_MODEL
         value: gemini-3-flash-preview
       - key: FRONTEND_URL
-        value: https://twocare.onrender.com,https://twocare-frontend.onrender.com
+        value: https://twocare-3f4k.onrender.com,https://twocare-frontend.onrender.com,https://twocare.onrender.com
 
   # 3. React Frontend (Static Site -> https://twocare.onrender.com)
   - type: web
