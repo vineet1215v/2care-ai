@@ -17,6 +17,7 @@ const userRoutes = require('./routes/users');
 const reportRoutes = require('./routes/reports');
 const vitalRoutes = require('./routes/vitals');
 const shareRoutes = require('./routes/share');
+const careRoutes = require('./routes/care');
 
 const app = express();
 
@@ -35,8 +36,23 @@ if (!fs.existsSync(uploadDir)) {
   fs.mkdirSync(uploadDir, { recursive: true });
 }
 
-// Middleware
-app.use(cors({ origin: process.env.FRONTEND_URL || 'http://localhost:3000' }));
+// Middleware — support comma-separated FRONTEND_URL origins + localhost in dev
+const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+        return callback(null, true);
+      }
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
+    credentials: true
+  })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(morgan('dev'));
@@ -47,6 +63,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/vitals', vitalRoutes);
 app.use('/api/share', shareRoutes);
+app.use('/api/care', careRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

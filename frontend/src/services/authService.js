@@ -10,8 +10,8 @@ export const authService = {
     return response.data;
   },
 
-  async register(email, password, full_name) {
-    const response = await api.post('/auth/register', { email, password, full_name });
+  async register(email, password, full_name, role = 'patient') {
+    const response = await api.post('/auth/register', { email, password, full_name, role });
     return response.data;
   },
 
@@ -22,6 +22,11 @@ export const authService = {
 
   async searchUsers(email) {
     const response = await api.get(`/users/search?email=${email}`);
+    return response.data;
+  },
+
+  async getPatients() {
+    const response = await api.get('/users/patients');
     return response.data;
   }
 };

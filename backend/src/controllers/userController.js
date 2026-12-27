@@ -2,11 +2,11 @@
  * User Controller
  */
 
-const { getUserById, searchUserByEmail } = require('../models/db');
+const { getUserById, searchUserByEmail, getAllPatients } = require('../models/db');
 
-const getCurrentUser = (req, res, next) => {
+const getCurrentUser = async (req, res, next) => {
   try {
-    const user = getUserById(req.user.id);
+    const user = await getUserById(req.user.id);
 
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
@@ -18,7 +18,7 @@ const getCurrentUser = (req, res, next) => {
   }
 };
 
-const searchUsers = (req, res, next) => {
+const searchUsers = async (req, res, next) => {
   try {
     const { email } = req.query;
 
@@ -26,7 +26,7 @@ const searchUsers = (req, res, next) => {
       return res.status(400).json({ error: 'Email query parameter required' });
     }
 
-    const user = searchUserByEmail(email);
+    const user = await searchUserByEmail(email);
 
     // Exclude requesting user from results
     if (user && user.id !== req.user.id) {
@@ -39,7 +39,21 @@ const searchUsers = (req, res, next) => {
   }
 };
 
+const getPatients = async (req, res, next) => {
+  try {
+    if (req.user.role !== 'doctor') {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const patients = await getAllPatients();
+    res.json({ patients });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getCurrentUser,
-  searchUsers
+  searchUsers,
+  getPatients
 };

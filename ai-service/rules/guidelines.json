@@ -1,0 +1,23 @@
+{
+  "Early Systemic Infection": {
+    "guideline": "Early Sepsis Bundle",
+    "action": "Order blood culture panel & initiate broad-spectrum IV protocol",
+    "window": "Safe window: 25 min",
+    "delayRisk": "Elevated risk of organ hypoperfusion if delayed beyond 60 min",
+    "defaultSafety": "Renal dosing review required before administration"
+  },
+  "Cardiac Strain / Ischemia": {
+    "guideline": "Chest Pain Pathway",
+    "action": "Perform 12-lead ECG and serial troponin screening",
+    "window": "Safe window: 45 min",
+    "delayRisk": "Delayed intervention may miss early cardiac intervention window",
+    "defaultSafety": "Verify blood pressure stability and antiplatelet history"
+  },
+  "Acute Respiratory Infection": {
+    "guideline": "Respiratory Recovery Check",
+    "action": "Step up oxygen monitoring and repeat chest imaging",
+    "window": "Safe window: 90 min",
+    "delayRisk": "Potential silent decline in oxygenation despite stable readings",
+    "defaultSafety": "Check baseline respiratory history and saturation trend"
+  }
+}

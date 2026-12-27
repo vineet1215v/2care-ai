@@ -9,12 +9,18 @@ const {
   getReportById,
   getReportsByUserId,
   getSharedReports,
+  getAllReportsForDoctor,
+  countAllReportsForDoctor,
   deleteReport,
   countUserReports,
   countSharedReports,
   createVital,
   getVitalsByReportId,
-  checkUserHasReportAccess
+  checkUserHasReportAccess,
+  createAnnotation,
+  getAnnotationsByReportId,
+  getAnnotationById,
+  deleteAnnotation
 } = require('../models/db');
 const { isValidReportType, isValidDate } = require('../utils/validators');
 const { deleteFile, getMimeType } = require('../utils/fileHelpers');
@@ -53,7 +59,7 @@ const uploadReport = async (req, res, next) => {
     const file_path = path.join(req.user.id.toString(), req.file.filename);
 
     // Create report
-    const report = createReport(
+    const report = await createReport(
       req.user.id,
       title,
       report_type,
@@ -68,7 +74,7 @@ const uploadReport = async (req, res, next) => {
       try {
         const vitalsArray = JSON.parse(vitals);
         for (const vital of vitalsArray) {
-          const vitalRecord = createVital(
+          const vitalRecord = await createVital(
             report.id,
             vital.vital_type,
             vital.value,
@@ -98,7 +104,7 @@ const uploadReport = async (req, res, next) => {
   }
 };
 
-const getAllReports = (req, res, next) => {
+const getAllReports = async (req, res, next) => {
   try {
     const { report_type, vital_type, start_date, end_date, page = 1, limit = 20 } = req.query;
 
@@ -115,26 +121,53 @@ const getAllReports = (req, res, next) => {
 
     const pagination = { limit: limitNum, offset };
 
-    // Get user's own reports
-    const ownReports = getReportsByUserId(req.user.id, filters, pagination);
+    // Doctors see all patient records across the system
+    if (req.user.role === 'doctor') {
+      const doctorReports = await getAllReportsForDoctor(filters, pagination);
+      const formatted = await Promise.all(
+        doctorReports.map(async (report) => ({
+          ...report,
+          is_owner: report.user_id === req.user.id,
+          shared_by: report.user_id === req.user.id ? null : report.patient_name,
+          vitals_count: (await getVitalsByReportId(report.id)).length
+        }))
+      );
+      const total = await countAllReportsForDoctor(filters);
+      return res.json({
+        reports: formatted,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          total_pages: Math.ceil(total / limitNum)
+        }
+      });
+    }
+
+    // Patients see strictly their own reports (+ explicitly shared with them)
+    const ownReports = await getReportsByUserId(req.user.id, filters, pagination);
 
     // Get shared reports
-    const sharedReports = getSharedReports(req.user.id, filters, pagination);
+    const sharedReports = await getSharedReports(req.user.id, filters, pagination);
 
     // Combine and format reports
-    const formattedOwnReports = ownReports.map(report => ({
-      ...report,
-      is_owner: true,
-      shared_by: null,
-      vitals_count: getVitalsByReportId(report.id).length
-    }));
+    const formattedOwnReports = await Promise.all(
+      ownReports.map(async (report) => ({
+        ...report,
+        is_owner: true,
+        shared_by: null,
+        vitals_count: (await getVitalsByReportId(report.id)).length
+      }))
+    );
 
-    const formattedSharedReports = sharedReports.map(report => ({
-      ...report,
-      is_owner: false,
-      shared_by: report.shared_by_name,
-      vitals_count: getVitalsByReportId(report.id).length
-    }));
+    const formattedSharedReports = await Promise.all(
+      sharedReports.map(async (report) => ({
+        ...report,
+        is_owner: false,
+        shared_by: report.shared_by_name,
+        vitals_count: (await getVitalsByReportId(report.id)).length
+      }))
+    );
 
     const allReports = [...formattedOwnReports, ...formattedSharedReports];
 
@@ -142,8 +175,8 @@ const getAllReports = (req, res, next) => {
     allReports.sort((a, b) => new Date(b.report_date) - new Date(a.report_date));
 
     // Calculate total count
-    const totalOwn = countUserReports(req.user.id, filters);
-    const totalShared = countSharedReports(req.user.id, filters);
+    const totalOwn = await countUserReports(req.user.id, filters);
+    const totalShared = await countSharedReports(req.user.id, filters);
     const total = totalOwn + totalShared;
 
     res.json({
@@ -160,31 +193,31 @@ const getAllReports = (req, res, next) => {
   }
 };
 
-const getReportDetails = (req, res, next) => {
+const getReportDetails = async (req, res, next) => {
   try {
     const reportId = req.params.id;
 
-    // Check if user has access
-    if (!checkUserHasReportAccess(req.user.id, reportId)) {
+    // Check if user has access (doctors can review all patient records)
+    if (req.user.role !== 'doctor' && !(await checkUserHasReportAccess(req.user.id, reportId))) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    const report = getReportById(reportId);
+    const report = await getReportById(reportId);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
     }
 
     // Get vitals
-    const vitals = getVitalsByReportId(reportId);
+    const vitals = await getVitalsByReportId(reportId);
 
     // Get owner info
     const { getUserById } = require('../models/db');
-    const owner = getUserById(report.user_id);
+    const owner = await getUserById(report.user_id);
 
     res.json({
       ...report,
       is_owner: report.user_id === req.user.id,
-      owner_name: owner.full_name,
+      owner_name: owner ? owner.full_name : 'Patient',
       vitals
     });
   } catch (error) {
@@ -192,16 +225,16 @@ const getReportDetails = (req, res, next) => {
   }
 };
 
-const downloadReport = (req, res, next) => {
+const downloadReport = async (req, res, next) => {
   try {
     const reportId = req.params.id;
 
-    // Check if user has access
-    if (!checkUserHasReportAccess(req.user.id, reportId)) {
+    // Check if user has access (doctors can review all patient records)
+    if (req.user.role !== 'doctor' && !(await checkUserHasReportAccess(req.user.id, reportId))) {
       return res.status(403).json({ error: 'Access denied' });
     }
 
-    const report = getReportById(reportId);
+    const report = await getReportById(reportId);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
     }
@@ -233,11 +266,11 @@ const downloadReport = (req, res, next) => {
   }
 };
 
-const deleteReportById = (req, res, next) => {
+const deleteReportById = async (req, res, next) => {
   try {
     const reportId = req.params.id;
 
-    const report = getReportById(reportId);
+    const report = await getReportById(reportId);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
     }
@@ -248,7 +281,7 @@ const deleteReportById = (req, res, next) => {
     }
 
     // Delete from database (cascades to vitals and shared_access)
-    deleteReport(reportId);
+    await deleteReport(reportId);
 
     // Delete physical file
     const uploadDir = process.env.UPLOAD_DIR || './uploads';
@@ -261,10 +294,84 @@ const deleteReportById = (req, res, next) => {
   }
 };
 
+const getReportAnnotations = async (req, res, next) => {
+  try {
+    const reportId = req.params.id;
+    if (req.user.role !== 'doctor' && !(await checkUserHasReportAccess(req.user.id, reportId))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+    const annotations = await getAnnotationsByReportId(reportId);
+    res.json({ annotations });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const addReportAnnotation = async (req, res, next) => {
+  try {
+    const reportId = req.params.id;
+    if (req.user.role !== 'doctor' && !(await checkUserHasReportAccess(req.user.id, reportId))) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const { label, severity = 'High', note = '', x_pct, y_pct, w_pct = 0, h_pct = 0 } = req.body;
+    if (!label || x_pct === undefined || y_pct === undefined) {
+      return res.status(400).json({ error: 'label, x_pct, and y_pct are required' });
+    }
+
+    const validSeverities = ['Critical', 'High', 'Moderate', 'Note'];
+    const safeSeverity = validSeverities.includes(severity) ? severity : 'High';
+
+    const annotation = await createAnnotation(
+      reportId,
+      req.user.id,
+      String(label).trim().slice(0, 80),
+      safeSeverity,
+      String(note || '').trim().slice(0, 300),
+      Number(x_pct),
+      Number(y_pct),
+      Number(w_pct || 0),
+      Number(h_pct || 0)
+    );
+
+    res.status(201).json({ annotation });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const removeReportAnnotation = async (req, res, next) => {
+  try {
+    const { id: reportId, annotationId } = req.params;
+    const annotation = await getAnnotationById(annotationId);
+    if (!annotation || String(annotation.report_id) !== String(reportId)) {
+      return res.status(404).json({ error: 'Annotation not found' });
+    }
+
+    const report = await getReportById(reportId);
+    const canDelete =
+      req.user.role === 'doctor' ||
+      annotation.user_id === req.user.id ||
+      (report && report.user_id === req.user.id);
+
+    if (!canDelete) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    await deleteAnnotation(annotationId);
+    res.json({ message: 'Annotation deleted' });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   uploadReport,
   getAllReports,
   getReportDetails,
   downloadReport,
-  deleteReportById
+  deleteReportById,
+  getReportAnnotations,
+  addReportAnnotation,
+  removeReportAnnotation
 };

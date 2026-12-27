@@ -13,12 +13,12 @@ const {
 } = require('../models/db');
 const { isFutureDate } = require('../utils/validators');
 
-const shareReport = (req, res, next) => {
+const shareReport = async (req, res, next) => {
   try {
     const { report_id, shared_with_email, expires_at } = req.body;
 
     // Validate report exists and user is owner
-    const report = getReportById(report_id);
+    const report = await getReportById(report_id);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
     }
@@ -28,7 +28,7 @@ const shareReport = (req, res, next) => {
     }
 
     // Find user by email
-    const sharedWithUser = searchUserByEmail(shared_with_email);
+    const sharedWithUser = await searchUserByEmail(shared_with_email);
     if (!sharedWithUser) {
       return res.status(404).json({ error: 'User with email not found' });
     }
@@ -39,7 +39,7 @@ const shareReport = (req, res, next) => {
     }
 
     // Check if already shared
-    const existingShare = checkExistingShare(report_id, sharedWithUser.id);
+    const existingShare = await checkExistingShare(report_id, sharedWithUser.id);
     if (existingShare) {
       return res.status(409).json({ error: 'Report already shared with this user' });
     }
@@ -50,7 +50,7 @@ const shareReport = (req, res, next) => {
     }
 
     // Create shared access
-    const sharedAccess = createSharedAccess(
+    const sharedAccess = await createSharedAccess(
       report_id,
       req.user.id,
       sharedWithUser.id,
@@ -76,12 +76,12 @@ const shareReport = (req, res, next) => {
   }
 };
 
-const getSharedWith = (req, res, next) => {
+const getSharedWith = async (req, res, next) => {
   try {
     const reportId = req.params.reportId;
 
     // Validate report exists and user is owner
-    const report = getReportById(reportId);
+    const report = await getReportById(reportId);
     if (!report) {
       return res.status(404).json({ error: 'Report not found' });
     }
@@ -91,7 +91,7 @@ const getSharedWith = (req, res, next) => {
     }
 
     // Get shared access list
-    const sharedList = getSharedAccessByReportId(reportId);
+    const sharedList = await getSharedAccessByReportId(reportId);
 
     const formattedList = sharedList.map(sa => {
       const isExpired = sa.expires_at && new Date(sa.expires_at) < new Date();
@@ -117,12 +117,12 @@ const getSharedWith = (req, res, next) => {
   }
 };
 
-const revokeAccess = (req, res, next) => {
+const revokeAccess = async (req, res, next) => {
   try {
     const shareId = req.params.shareId;
 
     // Get shared access record
-    const sharedAccess = getSharedAccessById(shareId);
+    const sharedAccess = await getSharedAccessById(shareId);
     if (!sharedAccess) {
       return res.status(404).json({ error: 'Shared access not found' });
     }
@@ -133,7 +133,7 @@ const revokeAccess = (req, res, next) => {
     }
 
     // Delete shared access
-    deleteSharedAccess(shareId);
+    await deleteSharedAccess(shareId);
 
     res.json({ message: 'Access revoked successfully' });
   } catch (error) {

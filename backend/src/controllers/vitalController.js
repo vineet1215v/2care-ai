@@ -2,11 +2,19 @@
  * Vital Controller
  */
 
-const { getVitalTypes, getVitalTrends } = require('../models/db');
+const {
+  getVitalTypes,
+  getVitalTrends,
+  getAllVitalTypes,
+  getAllVitalTrends
+} = require('../models/db');
 
-const getVitalTypesList = (req, res, next) => {
+const getVitalTypesList = async (req, res, next) => {
   try {
-    const vitalTypes = getVitalTypes(req.user.id);
+    const vitalTypes =
+      req.user.role === 'doctor'
+        ? await getAllVitalTypes()
+        : await getVitalTypes(req.user.id);
 
     const formattedTypes = vitalTypes.map(vt => ({
       vital_type: vt.vital_type,
@@ -22,7 +30,7 @@ const getVitalTypesList = (req, res, next) => {
   }
 };
 
-const getTrends = (req, res, next) => {
+const getTrends = async (req, res, next) => {
   try {
     const { vital_type, start_date, end_date } = req.query;
 
@@ -32,7 +40,10 @@ const getTrends = (req, res, next) => {
 
     const dateFilters = { start_date, end_date };
 
-    const data = getVitalTrends(req.user.id, vital_type, dateFilters);
+    const data =
+      req.user.role === 'doctor'
+        ? await getAllVitalTrends(vital_type, dateFilters)
+        : await getVitalTrends(req.user.id, vital_type, dateFilters);
 
     // Format data
     const formattedData = data.map(v => ({

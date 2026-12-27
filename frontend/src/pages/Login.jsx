@@ -1,10 +1,12 @@
 /**
- * Login Page
+ * Standalone Login Page
  */
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import './Auth.css';
 
 const Login = () => {
@@ -32,47 +34,58 @@ const Login = () => {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-card">
-        <h1 className="auth-title">Health Wallet</h1>
-        <h2 className="auth-subtitle">Login to Your Account</h2>
+    <div className="app-shell">
+      <Navbar />
 
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
+      <main className="app-main auth-standalone-bg">
+        <div className="clean-auth-card auth-standalone-card">
+          <div className="clean-auth-tabs">
+            <Link to="/login" className="clean-tab active">Login</Link>
+            <Link to="/register" className="clean-tab">Register</Link>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              required
-            />
-          </div>
+          <h1 className="clean-auth-title">Welcome back</h1>
+          <p className="clean-auth-subtitle">Sign in to access your reports and vitals.</p>
 
-          {error && <div className="error-message">{error}</div>}
+          <form onSubmit={handleSubmit} className="clean-auth-form">
+            <div className="form-group">
+              <label htmlFor="email">Email address</label>
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                required
+              />
+            </div>
 
-          <button type="submit" className="btn btn-primary" disabled={loading}>
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
-        </form>
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                required
+              />
+            </div>
 
-        <p className="auth-link">
-          Don't have an account? <Link to="/register">Register</Link>
-        </p>
-      </div>
+            {error && <div className="error-message">{error}</div>}
+
+            <button type="submit" className="btn btn-primary btn-lg clean-submit" disabled={loading}>
+              {loading ? 'Signing in...' : 'Login'}
+            </button>
+          </form>
+
+          <p className="clean-auth-switch">
+            New to 2Care? <Link to="/register">Create an account</Link>
+          </p>
+        </div>
+      </main>
+
+      <Footer />
     </div>
   );
 };

@@ -38,5 +38,20 @@ export const reportService = {
   async deleteReport(id) {
     const response = await api.delete(`/reports/${id}`);
     return response.data;
+  },
+
+  async getAnnotations(reportId) {
+    const response = await api.get(`/reports/${reportId}/annotations`);
+    return response.data;
+  },
+
+  async addAnnotation(reportId, payload) {
+    const response = await api.post(`/reports/${reportId}/annotations`, payload);
+    return response.data;
+  },
+
+  async deleteAnnotation(reportId, annotationId) {
+    const response = await api.delete(`/reports/${reportId}/annotations/${annotationId}`);
+    return response.data;
   }
 };

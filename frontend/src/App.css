@@ -2,35 +2,76 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  background-color: #f9fafb;
-}
-
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
-}
-
 a {
   color: inherit;
 }
 
-/* Button Base Styles */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+/* Layout Shell */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-page);
+}
+
+.app-main {
+  flex: 1;
+}
+
+.page-container {
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.75rem;
+}
+
+.page-title {
+  font-size: 28px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.page-subtitle {
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 400;
+  margin: 0.25rem 0 0;
+}
+
+/* Signature Care Buttons — crisp 4px / 6px / 8px radii, flat (no glow) */
 .btn {
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  padding: 0 20px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  display: inline-block;
-  transition: background-color 0.2s;
-  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
 }
 
 .btn:disabled {
@@ -38,74 +79,332 @@ a {
   cursor: not-allowed;
 }
 
+/* Signature Yellow Primary CTA (#fcde00 / #1a1a1a) */
 .btn-primary {
-  background-color: #2563eb;
-  color: white;
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+  border-color: var(--care-yellow);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #1d4ed8;
+  background-color: var(--care-yellow-hover);
+  border-color: var(--care-yellow-hover);
 }
 
+/* Corporate Blue Filled Action (#1268b1) */
+.btn-blue {
+  background-color: var(--care-blue);
+  color: #ffffff;
+  border-color: var(--care-blue);
+}
+
+.btn-blue:hover:not(:disabled) {
+  background-color: var(--care-blue-dark);
+  border-color: var(--care-blue-dark);
+}
+
+/* Outlined Blue Secondary Action */
 .btn-secondary {
-  background-color: #6b7280;
-  color: white;
+  background-color: #ffffff;
+  color: var(--care-blue);
+  border-color: var(--care-blue);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background-color: #4b5563;
+  background-color: var(--care-blue-soft);
+}
+
+.btn-outline-light {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.7);
+}
+
+.btn-outline-light:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: #ffffff;
+}
+
+.btn-whatsapp {
+  background-color: var(--care-whatsapp);
+  color: #ffffff;
+  border-color: var(--care-whatsapp);
+}
+
+.btn-whatsapp:hover:not(:disabled) {
+  background-color: #1fb858;
 }
 
 .btn-danger {
-  background-color: #ef4444;
-  color: white;
+  background-color: #ffffff;
+  color: var(--care-red);
+  border-color: #e9b4b4;
 }
 
 .btn-danger:hover:not(:disabled) {
-  background-color: #dc2626;
+  background-color: var(--care-red);
+  color: #ffffff;
+  border-color: var(--care-red);
 }
 
 .btn-small {
-  padding: 0.4rem 0.8rem;
-  font-size: 0.85rem;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  border-radius: var(--radius-sm);
 }
 
-/* Badge */
+.btn-xs {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+}
+
+.btn-lg {
+  height: 48px;
+  padding: 0 22px;
+  font-size: 16px;
+  border-radius: var(--radius-md);
+}
+
+/* Badges & Micro-tags */
 .badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background-color: #dbeafe;
-  color: #1e40af;
-  border-radius: 12px;
-  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  background-color: var(--care-blue-soft);
+  color: var(--care-blue);
+  border-radius: var(--radius-xs);
+  font-size: 12px;
   font-weight: 500;
 }
 
-/* Loading and Empty States */
+.badge-yellow {
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+}
+
+.badge-teal {
+  background-color: var(--care-green-soft);
+  color: var(--care-green);
+}
+
+.micro-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.micro-imp {
+  background-color: var(--care-red);
+  color: #ffffff;
+}
+
+.micro-new {
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+}
+
+/* Signature Marker Underline Highlight */
+.marker-highlight {
+  background: linear-gradient(transparent 60%, #fcde00 60%);
+  padding: 0 2px;
+  display: inline;
+}
+
+/* Loading & Empty States */
 .loading {
   text-align: center;
-  padding: 3rem;
-  color: #6b7280;
-  font-size: 1.1rem;
+  padding: 3.5rem 2rem;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .empty-state {
   text-align: center;
-  padding: 3rem;
-  color: #6b7280;
+  padding: 3rem 1.5rem;
+  color: var(--text-secondary);
+  background: #ffffff;
+  border: 1px dashed var(--care-blue-dashed);
+  border-radius: var(--radius-lg);
+}
+
+.empty-state-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background-color: var(--care-blue-soft);
+  color: var(--care-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .empty-state p {
-  margin-bottom: 1rem;
-  font-size: 1.1rem;
+  margin: 0 0 1.25rem;
+  font-size: 15px;
 }
 
 /* Error Message */
 .error-message {
-  background-color: #fee2e2;
-  color: #dc2626;
-  padding: 0.75rem 1rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
+  background-color: var(--care-red-soft);
+  color: var(--care-red);
+  border: 1px solid #f2c2c2;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 500;
   margin-bottom: 1rem;
+}
+
+/* Forms — exact 8px radius, 1px solid #d6d6d6 */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: var(--text-primary);
+  background-color: #ffffff;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-group textarea {
+  height: auto;
+  padding: 10px 14px;
+}
+
+.form-group input::placeholder {
+  color: #9e9e9e;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--care-blue);
+  box-shadow: 0 0 0 3px rgba(18, 104, 177, 0.1);
+}
+
+/* Care-style Logo Mark (Yellow Rounded Badge + Stacked Wordmark) */
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: var(--care-yellow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-wordmark {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--care-blue);
+  letter-spacing: -0.02em;
+}
+
+.brand-tagline {
+  font-size: 9px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+/* Light logo variant inside transparent hero header */
+.brand-mark.brand-light .brand-name,
+.brand-mark.brand-light .brand-tagline {
+  color: #ffffff;
+}
+
+/* Floating Bottom-Right Support Pills */
+.fab-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 90;
+}
+
+.fab-pill {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  box-shadow: var(--shadow-fab);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.fab-pill:hover {
+  transform: translateY(-2px);
+}
+
+.fab-call {
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+}
+
+.fab-chat {
+  background-color: #ffffff;
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+@media (max-width: 600px) {
+  .fab-stack {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .fab-pill {
+    padding: 0 12px;
+    font-size: 13px;
+  }
 }

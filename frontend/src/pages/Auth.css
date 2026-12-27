@@ -1,107 +1,433 @@
-.auth-container {
-  min-height: 100vh;
-  display: flex;
-  justify-content: center;
+/* Clean Split Blue Hero — Same Care Theme, Zero Clutter */
+.clean-hero {
+  background: linear-gradient(120deg, #0a5896 0%, #1268b1 65%, #1974be 100%);
+  border-radius: 0 0 50% 50% / 0 0 28px 28px;
+  color: #ffffff;
+  padding: 112px 24px 64px;
+}
+
+.clean-hero-inner {
+  max-width: 1140px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 56px;
   align-items: center;
-  background-color: #f9fafb;
-  padding: 2rem;
 }
 
-.auth-card {
-  background-color: white;
-  padding: 3rem;
-  border-radius: 8px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 400px;
-}
-
-.auth-title {
-  color: #2563eb;
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
-}
-
-.auth-subtitle {
-  text-align: center;
-  color: #6b7280;
-  font-size: 1.2rem;
-  margin-bottom: 2rem;
-  font-weight: normal;
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-group label {
+.clean-hero-copy h1 {
+  font-size: 36px;
+  line-height: 1.28;
   font-weight: 500;
-  color: #374151;
+  color: #ffffff;
+  margin: 0 0 16px;
+  max-width: 520px;
 }
 
-.form-group input {
-  padding: 0.75rem;
-  border: 1px solid #e5e7eb;
-  border-radius: 4px;
-  font-size: 1rem;
+.marker-highlight-dark {
+  color: var(--care-yellow);
 }
 
-.form-group input:focus {
-  outline: none;
-  border-color: #2563eb;
+.clean-hero-copy p {
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 28px;
+  max-width: 480px;
 }
 
-.error-message {
-  background-color: #fee2e2;
-  color: #dc2626;
-  padding: 0.75rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
+.clean-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 4px;
-  font-size: 1rem;
-  cursor: pointer;
-  transition: background-color 0.2s;
+.clean-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.95);
 }
 
-.btn-primary {
-  background-color: #2563eb;
-  color: white;
+.clean-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
-.btn-primary:hover:not(:disabled) {
-  background-color: #1d4ed8;
+/* Clean Elevated White Auth Card */
+.auth-standalone-bg {
+  background: linear-gradient(180deg, var(--care-blue-soft) 0%, #f5f5f5 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
 }
 
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.clean-auth-card {
+  background: #ffffff;
+  color: var(--text-primary);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 8px 28px rgba(10, 88, 150, 0.1);
+  border: 1px solid var(--border-light);
+  width: 100%;
+  max-width: 440px;
 }
 
-.auth-link {
+.auth-standalone-card {
+  margin: 0 auto;
+}
+
+/* Two-card Role Picker (Register Step 1) */
+.role-picker-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
   text-align: center;
-  margin-top: 1rem;
-  color: #6b7280;
 }
 
-.auth-link a {
-  color: #2563eb;
+.role-picker-head {
+  margin-bottom: 28px;
+}
+
+.role-picker-head h1 {
+  font-size: 30px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.role-picker-head p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.role-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.role-card {
+  background: #ffffff;
+  border: 2px solid var(--border-light);
+  border-radius: 16px;
+  padding: 32px 26px;
+  box-shadow: 0 6px 20px rgba(10, 88, 150, 0.08);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.role-card:hover,
+.role-card:focus-visible {
+  outline: none;
+  border-color: var(--care-blue);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(10, 88, 150, 0.14);
+}
+
+.role-card-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--care-blue-soft);
+  color: var(--care-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.role-card-icon.is-doctor {
+  background: var(--care-yellow);
+  color: var(--text-primary);
+}
+
+.role-card h2 {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 8px;
+}
+
+.role-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0 0 20px;
+}
+
+.role-card-cta {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border-radius: 8px;
+  background: var(--care-blue);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.15s ease;
+}
+
+.role-card:hover .role-card-cta {
+  background: var(--care-blue-dark);
+}
+
+.role-back-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: -6px 0 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--care-blue);
+  cursor: pointer;
+}
+
+.role-back-btn:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+  .role-picker-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.clean-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 22px;
+}
+
+.clean-tab {
+  text-align: center;
+  text-decoration: none;
+  padding: 10px 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.clean-tab.active {
+  color: var(--care-blue);
+  border-bottom-color: var(--care-blue);
+}
+
+.clean-auth-title {
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+
+.clean-auth-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0 0 20px;
+}
+
+.clean-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.clean-submit {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.clean-auth-switch {
+  text-align: center;
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.clean-auth-switch a {
+  color: var(--care-blue);
+  font-weight: 500;
   text-decoration: none;
 }
 
-.auth-link a:hover {
+.clean-auth-switch a:hover {
   text-decoration: underline;
+}
+
+/* Spacious Below-the-Fold Bands */
+.clean-container {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.clean-band-gray {
+  background-color: var(--bg-band);
+  padding: 56px 0;
+  margin-top: 28px;
+  border-radius: 50% 50% 50% 50% / 24px 24px 24px 24px;
+}
+
+.clean-band-white {
+  background-color: #ffffff;
+  padding: 52px 0;
+}
+
+.clean-section-head {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.clean-section-head h2 {
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.clean-section-head p {
+  font-size: 15px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.clean-features-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.clean-feature-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.clean-feature-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
+  background: var(--care-blue-soft);
+  color: var(--care-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.clean-feature-card h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+
+.clean-feature-card p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+/* Simple Horizontal 3-Step Strip */
+.clean-steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.clean-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--care-yellow);
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.clean-step h3 {
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0 0 4px;
+  color: var(--text-primary);
+}
+
+.clean-step p {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+@media (max-width: 960px) {
+  .clean-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  .clean-auth-card {
+    max-width: 100%;
+    justify-self: stretch;
+  }
+
+  .clean-features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .clean-steps-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 560px) {
+  .clean-hero {
+    padding: 96px 16px 48px;
+  }
+
+  .clean-hero-copy h1 {
+    font-size: 28px;
+  }
+
+  .clean-features-grid {
+    grid-template-columns: 1fr;
+  }
 }

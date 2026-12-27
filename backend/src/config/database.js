@@ -22,24 +22,34 @@ const initializeDatabase = () => {
       }
     });
 
-    // Enable foreign keys
-    db.run('PRAGMA foreign_keys = ON');
-
     // Read and execute schema
     const schemaPath = path.join(__dirname, '../../database/schema.sql');
     const schema = fs.readFileSync(schemaPath, 'utf-8');
 
-    // Execute schema (split by semicolon and filter empty statements)
+    // Strip SQL comment lines before splitting into statements
     const statements = schema
+      .split(/\r?\n/)
+      .filter(line => !line.trim().startsWith('--'))
+      .join('\n')
       .split(';')
       .map(s => s.trim())
-      .filter(s => s.length > 0 && !s.startsWith('--'));
+      .filter(s => s.length > 0);
 
-    // Execute each statement synchronously
-    statements.forEach((statement) => {
-      db.run(statement, (err) => {
-        if (err && !err.message.includes('already exists')) {
-          console.error('Schema execution error:', err.message);
+    // Execute statements sequentially so tables exist before indexes
+    db.serialize(() => {
+      db.run('PRAGMA foreign_keys = ON');
+      statements.forEach((statement) => {
+        db.run(statement, (err) => {
+          if (err && !err.message.includes('already exists')) {
+            console.error('Schema execution error:', err.message);
+          }
+        });
+      });
+
+      // Safe migration for existing databases missing the role column
+      db.run("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'patient'", (err) => {
+        if (err && !err.message.includes('duplicate column name')) {
+          console.error('Role column migration error:', err.message);
         }
       });
     });

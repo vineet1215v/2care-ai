@@ -1,0 +1,11 @@
+{
+  "allergies": [
+    "No penicillin allergy recorded in profile"
+  ],
+  "comorbidityNotes": {
+    "Early Systemic Infection": "Renal dose adjusted",
+    "Cardiac Strain / Ischemia": "Hypertension history screened",
+    "Acute Respiratory Infection": "COPD baseline checked"
+  },
+  "mandatoryHumanApproval": true
+}

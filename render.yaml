@@ -1,0 +1,63 @@
+# Render Blueprint for 2Care Health Wallet + Clinical AI
+# Deploy: push this repo to GitHub -> Render Dashboard -> New -> Blueprint -> select repo
+services:
+  # 1. Node.js / Express Backend (SQLite + File Uploads + Auth)
+  - type: web
+    name: 2care-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRY
+        value: 7d
+      - key: DATABASE_PATH
+        value: ./database/health_wallet.db
+      - key: UPLOAD_DIR
+        value: ./uploads
+      - key: MAX_FILE_SIZE
+        value: "10485760"
+      - key: FRONTEND_URL
+        sync: false # Set to https://<your-frontend-service>.onrender.com
+
+  # 2. Python FastAPI AI Service (Clinical Agents + MCP + Gemini)
+  - type: web
+    name: 2care-ai-service
+    runtime: python
+    plan: free
+    rootDir: ai-service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: GEMINI_API_KEY
+        sync: false # Paste your Gemini API key securely in Render Dashboard
+      - key: GEMINI_MODEL
+        value: gemini-3-flash-preview
+      - key: FRONTEND_URL
+        sync: false # Set to https://<your-frontend-service>.onrender.com
+
+  # 3. React Frontend (Static Site)
+  - type: web
+    name: 2care-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: CI=false npm install && CI=false npm run build
+    staticPublishPath: build
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: REACT_APP_API_URL
+        sync: false # Set to https://<your-backend-service>.onrender.com/api
+      - key: REACT_APP_AI_URL
+        sync: false # Set to https://<your-ai-service>.onrender.com

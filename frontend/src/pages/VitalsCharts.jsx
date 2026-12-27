@@ -17,6 +17,7 @@ import {
 } from 'chart.js';
 import { vitalService } from '../services/vitalService';
 import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import './VitalsCharts.css';
 
 ChartJS.register(
@@ -102,9 +103,13 @@ const VitalsCharts = () => {
         {
           label: `${trendData.vital_type} (${reversedData[0]?.unit || ''})`,
           data: reversedData.map(d => d.value),
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.1)',
-          tension: 0.4
+          borderColor: '#1268b1',
+          backgroundColor: 'rgba(18, 104, 177, 0.1)',
+          pointBackgroundColor: '#fcde00',
+          pointBorderColor: '#1268b1',
+          pointBorderWidth: 2,
+          pointRadius: 5,
+          tension: 0.35
         }
       ]
     };
@@ -125,7 +130,9 @@ const VitalsCharts = () => {
         callbacks: {
           afterLabel: (context) => {
             const dataPoint = [...trendData.data].reverse()[context.dataIndex];
-            return dataPoint.report_title;
+            return dataPoint.patient_name
+              ? `${dataPoint.patient_name} — ${dataPoint.report_title}`
+              : dataPoint.report_title;
           }
         }
       }
@@ -139,26 +146,37 @@ const VitalsCharts = () => {
 
   if (loading) {
     return (
-      <div>
+      <div className="app-shell">
         <Navbar />
-        <div className="page-container">
-          <div className="loading">Loading vitals...</div>
-        </div>
+        <main className="app-main">
+          <div className="page-container">
+            <div className="loading">Loading vitals...</div>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
 
   if (vitalTypes.length === 0) {
     return (
-      <div>
+      <div className="app-shell">
         <Navbar />
-        <div className="page-container">
-          <h1 className="page-title">Vitals Trends</h1>
-          <div className="empty-state">
-            <p>No vitals data available. Upload reports with vitals to see trends.</p>
-            <Link to="/reports/upload" className="btn btn-primary">Upload Report</Link>
+        <main className="app-main">
+          <div className="page-container">
+            <div className="page-header">
+              <div>
+                <h1 className="page-title">Vitals Trends</h1>
+                <p className="page-subtitle">Monitor your health indicators over time</p>
+              </div>
+            </div>
+            <div className="empty-state">
+              <p>No vitals data available. Upload reports with vitals to see trends.</p>
+              <Link to="/reports/upload" className="btn btn-primary">+ Upload Report</Link>
+            </div>
           </div>
-        </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -166,10 +184,16 @@ const VitalsCharts = () => {
   const chartData = getChartData();
 
   return (
-    <div>
+    <div className="app-shell">
       <Navbar />
+      <main className="app-main">
       <div className="page-container">
-        <h1 className="page-title">Vitals Trends</h1>
+        <div className="page-header">
+          <div>
+            <h1 className="page-title">Vitals Trends</h1>
+            <p className="page-subtitle">Track blood sugar, blood pressure, heart rate, and more over time</p>
+          </div>
+        </div>
 
         {/* Vital Type Selector */}
         <div className="vitals-controls">
@@ -250,6 +274,8 @@ const VitalsCharts = () => {
           </div>
         )}
       </div>
+      </main>
+      <Footer />
     </div>
   );
 };
